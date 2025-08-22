@@ -1,0 +1,56 @@
+@startuml SubAgent Flow
+!theme plain
+title Claude Code SubAgent Activity Flow
+
+start
+
+:User submits request to Claude Code;
+
+if (Task matches subagent expertise?) then (yes)
+  :Claude Code analyzes task requirements;
+  
+  if (Explicit subagent requested?) then (yes)
+    :Select specified subagent;
+  else (no)
+    :Automatically select best matching subagent\nbased on description and context;
+  endif
+  
+  partition "SubAgent Execution" {
+    :Create new context window for subagent;
+    :Load subagent configuration\n- Custom system prompt\n- Tool permissions\n- Specialized behavior;
+    
+    if (Tools specified in config?) then (yes)
+      :Grant only specified tools;
+    else (no)
+      :Inherit all tools from main thread\n(including MCP tools);
+    endif
+    
+    :SubAgent processes task independently;
+    
+    while (Task complete?) is (no)
+      :SubAgent uses available tools;
+      :Gather context and information;
+      :Execute specialized operations;
+    endwhile (yes)
+    
+    :Generate results and recommendations;
+  }
+  
+  :Return results to main conversation;
+  :Preserve main context window;
+  
+else (no)
+  :Process request in main Claude Code context;
+  :Use standard tools and capabilities;
+endif
+
+:Present results to user;
+
+if (Chaining required?) then (yes)
+  :Delegate follow-up tasks to other subagents;
+  note right: Complex workflows can chain\nmultiple specialized subagents
+else (no)
+  stop
+endif
+
+@enduml
